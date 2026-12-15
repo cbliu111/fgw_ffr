@@ -19,7 +19,7 @@ The spline cost can be defined as the bending or acceleration energy of the cubi
 
 Then solve multi-marginal OT using this spline cost: 
 $$
-\gamma^\star=\arg\min_{\gamma\in\Pi(p_{t_0},\dots,p_{t_K})}\mathbb{E}_{(x_0,\dots,x_K)\sim\gamma}[C_{\text{spline}}(x_0,\dots,x_K)]
+\gamma^*=\arg\min_{\gamma\in\Pi(p_{t_0},\dots,p_{t_K})}\mathbb{E}_{(x_0,\dots,x_K)\sim\gamma}[C_{\text{spline}}(x_0,\dots,x_K)]
 $$. 
 After that, sample matched chains from $\gamma^\star$, fit a cubic spline through each chain, and train conditional flow matching with $x_t=s(t)$ and target velocity $u_t=\dot{s}(t)$.
 
