@@ -18,9 +18,7 @@ Use optimal transport to match samples across all time points, but define the OT
 The spline cost can be defined as the bending or acceleration energy of the cubic spline: $C_{\text{spline}}(x_0,\dots,x_K)=\int_{t_0}^{t_K}\|\ddot{s}(t)\|^2 dt$, where $s(t)$ is the cubic spline passing through $x_0,\ldots,x_K$. This cost prefers trajectories that change velocity smoothly and avoids sharp turns at the observed marginal times.
 
 Then solve multi-marginal OT using this spline cost: 
-$$
-\gamma^\star=\arg\min_{\gamma\in\Pi(p_{t_0},\ldots,p_{t_K})}
-$$
+$\gamma^\star=\arg\min_{\gamma \in \Pi (p_{t_0},\ldots,p_{t_K})}$
 $[C_{\text{spline}}(x_0,\ldots,x_K)]$
 $\mathbb{E}_{(x_0,\ldots,x_K)\sim\gamma}$
 After that, sample matched chains from $\gamma^\star$, fit a cubic spline through each chain, and train conditional flow matching with $x_t=s(t)$ and target velocity $u_t=\dot{s}(t)$.
