@@ -46,4 +46,4 @@ In plain language: **OT chooses the cross-time correspondences whose cubic splin
 
 10. Plotting of figures as in the paper is included in [plot code](code/plot_figures.ipynb). 
 
-11. Analysis of 2D sliced planes for least action paths is contained in [slice plane code](code/plot_3d_embedding_trajectories_planes.py), [slice1](code/plot_slice_planes_trajectories.py), [slice2](code/slice_4basin_landscape.py), [slice3](code/slice_4basin_lap.py), [slice4](code/slice_basins_2d_lap.py), [slice5](code/slice_landscape_paths.py), [slice6](code/slice_paths.py). The codes are redundant. I'm not sure which one is used for actual plotting. 
+11. Analysis of 2D sliced planes for least action paths is contained in [slice plane code](code/plot_3d_embedding_trajectories_planes.py). 
