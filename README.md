@@ -13,15 +13,15 @@ $$
 v_t(x|z) = \dot{h}_t(x;z) + \frac{1-2t}{t(1-t)}(x-h_t(x;z))
 $$
 
-Use **optimal transport to match samples across all time points**, but define the OT objective using a **spline-based cost**, not a Euclidean pairwise distance. In other words, a candidate chain $x_0 \rightarrow x_{12} \rightarrow x_{24} \rightarrow x_{36} \rightarrow x_{48}$ is judged by how good the **entire cubic spline path** is, rather than by how short each individual jump is.
+Use optimal transport to match samples across all time points, but define the OT objective using a spline-based cost, not a Euclidean pairwise distance. In other words, a candidate chain $x_0 \rightarrow x_{12} \rightarrow x_{24} \rightarrow x_{36} \rightarrow x_{48}$ is judged by how good the entire cubic spline path is, rather than by how short each individual jump is.
 
-The spline cost can be defined as the bending or acceleration energy of the cubic spline: $C_{\text{spline}}(x_0,\dots,x_K)=\int_{t_0}^{t_K}\|\ddot{s}(t)\|^2\,dt$, where $s(t)$ is the cubic spline passing through $x_0,\dots,x_K$. This cost prefers trajectories that change velocity smoothly and avoids sharp turns at the observed marginal times.
+The spline cost can be defined as the bending or acceleration energy of the cubic spline: $C_{\text{spline}}(x_0,\dots,x_K)=\int_{t_0}^{t_K}\|\ddot{s}(t)\|^2 dt$, where $s(t)$ is the cubic spline passing through $x_0,\ldots,x_K$. This cost prefers trajectories that change velocity smoothly and avoids sharp turns at the observed marginal times.
 
 Then solve multi-marginal OT using this spline cost: 
 $$
 \gamma^\star=\arg\min_{\gamma\in\Pi(p_{t_0},\ldots,p_{t_K})}
 $$
-$[C_{\text{spline}}(x_0,\dots,x_K)]$
+$[C_{\text{spline}}(x_0,\ldots,x_K)]$
 $\mathbb{E}_{(x_0,\ldots,x_K)\sim\gamma}$
 After that, sample matched chains from $\gamma^\star$, fit a cubic spline through each chain, and train conditional flow matching with $x_t=s(t)$ and target velocity $u_t=\dot{s}(t)$.
 
