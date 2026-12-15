@@ -17,7 +17,11 @@ Use **optimal transport to match samples across all time points**, but define th
 
 The spline cost can be defined as the bending or acceleration energy of the cubic spline: $C_{\text{spline}}(x_0,\dots,x_K)=\int_{t_0}^{t_K}\|\ddot{s}(t)\|^2\,dt$, where $s(t)$ is the cubic spline passing through $x_0,\dots,x_K$. This cost prefers trajectories that change velocity smoothly and avoids sharp turns at the observed marginal times.
 
-Then solve multi-marginal OT using this spline cost: $\gamma^\star=\arg\min_{\gamma\in\Pi(p_{t_0},\dots,p_{t_K})}\mathbb{E}_{(x_0,\dots,x_K)\sim\gamma}[C_{\text{spline}}(x_0,\dots,x_K)]$. After that, sample matched chains from $\gamma^\star$, fit a cubic spline through each chain, and train conditional flow matching with $x_t=s(t)$ and target velocity $u_t=\dot{s}(t)$.
+Then solve multi-marginal OT using this spline cost: 
+$$
+\gamma^\star=\arg\min_{\gamma\in\Pi(p_{t_0},\dots,p_{t_K})}\mathbb{E}_{(x_0,\dots,x_K)\sim\gamma}[C_{\text{spline}}(x_0,\dots,x_K)]
+$$. 
+After that, sample matched chains from $\gamma^\star$, fit a cubic spline through each chain, and train conditional flow matching with $x_t=s(t)$ and target velocity $u_t=\dot{s}(t)$.
 
 In plain language: **OT chooses the cross-time correspondences whose cubic spline path is smoothest**, not the correspondences with the smallest Euclidean jumps. The cubic spline then gives a continuous trajectory and a continuous velocity, so the learned drift is much less likely to jump at $t=12,24,36,\dots$.
 
@@ -43,70 +47,3 @@ In plain language: **OT chooses the cross-time correspondences whose cubic splin
 10. Plotting of figures as in the paper is included in [plot code](code/plot_figures.ipynb). 
 
 11. Analysis of 2D sliced planes for least action paths is contained in [slice plane code](code/plot_3d_embedding_trajectories_planes.py), [slice1](code/plot_slice_planes_trajectories.py), [slice2](code/slice_4basin_landscape.py), [slice3](code/slice_4basin_lap.py), [slice4](code/slice_basins_2d_lap.py), [slice5](code/slice_landscape_paths.py), [slice6](code/slice_paths.py). The codes are redundant. I'm not sure which one is used for actual plotting. 
-
-### Maximum likelihood estimation of kinetic rate 
-It follows from the likelihood of the observed transition history under a **continuous-time Markov model with constant rates**.
-
-### Two-state derivation
-
-Let $k=k_{AB}$. If the process is in $A$, the waiting time until the next transition to $B$ is exponentially distributed:
-$$
-f(\tau\mid k)=k e^{-k\tau}.
-$$
-
-Suppose you observe $n=N_{AB}$ completed waiting periods in $A$, with durations $\tau_1,\ldots,\tau_n$. Their likelihood contribution is
-$$
-\prod_{i=1}^n k e^{-k\tau_i}
-=k^n e^{-k\sum_i\tau_i}.
-$$
-
-Now suppose there are also incomplete waiting periods—for example, recordings that end while the system is still in $A$. An incomplete period of duration $c_j$ tells you only that no transition occurred during that time. Its contribution is the survival probability
-$$
-P(\tau>c_j\mid k)=e^{-kc_j}.
-$$
-
-Combining the completed and incomplete periods, the part of the likelihood depending on $k$ is
-$$
-L(k)\propto k^{N_{AB}}e^{-kT_A},
-\qquad
-T_A=\sum_i\tau_i+\sum_j c_j.
-$$
-Here we condition on the starting states and assume the observation or stopping rule contributes no additional rate-dependent likelihood term.
-
-Taking the logarithm,
-$$
-\ell(k)=N_{AB}\log k-kT_A+\text{constant}.
-$$
-Therefore,
-$$
-\frac{d\ell}{dk}=\frac{N_{AB}}{k}-T_A.
-$$
-Setting this to zero gives
-$$
-\boxed{\hat k_{AB}=\frac{N_{AB}}{T_A}.}
-$$
-For $N_{AB}>0$, the second derivative is negative,
-$$
-\frac{d^2\ell}{dk^2}=-\frac{N_{AB}}{k^2}<0,
-$$
-so this is the maximum. If $N_{AB}=0$ and $T_A>0$, the maximum occurs at $k=0$; that does **not** establish that the true rate is zero.
-
-### Why this also works with competing transitions
-
-If $A$ can transition to several states, its total escape rate is
-$$
-q_A=\sum_{j\ne A}k_{Aj}.
-$$
-A residence of duration $\tau$ followed specifically by a jump to $B$ has joint density
-$$
-k_{AB}e^{-q_A\tau}.
-$$
-Multiplying these contributions over the full history gives
-$$
-L\propto
-\prod_A\prod_{B\ne A}
-k_{AB}^{N_{AB}}e^{-k_{AB}T_A}.
-$$
-Thus, for freely estimated transition rates, maximizing with respect to each $k_{AB}$ again yields $N_{AB}/T_A$.
-
-**Intuitively:** observed jumps favor a larger rate through the factor $k^{N_{AB}}$, while time spent waiting without a jump favors a smaller rate through $e^{-kT_A}$. Their balance gives events divided by time at risk.
