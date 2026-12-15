@@ -19,9 +19,10 @@ The spline cost can be defined as the bending or acceleration energy of the cubi
 
 Then solve multi-marginal OT using this spline cost: 
 $$
-\gamma^\star=\arg\min_{\gamma\in\Pi(p_{t_0},\ldots,p_{t_K})}\mathbb{E}_{(x_0,\ldots,x_K)\sim\gamma}
+\gamma^\star=\arg\min_{\gamma\in\Pi(p_{t_0},\ldots,p_{t_K})}
 $$
 $[C_{\text{spline}}(x_0,\dots,x_K)]$
+$\mathbb{E}_{(x_0,\ldots,x_K)\sim\gamma}$
 After that, sample matched chains from $\gamma^\star$, fit a cubic spline through each chain, and train conditional flow matching with $x_t=s(t)$ and target velocity $u_t=\dot{s}(t)$.
 
 In plain language: **OT chooses the cross-time correspondences whose cubic spline path is smoothest**, not the correspondences with the smallest Euclidean jumps. The cubic spline then gives a continuous trajectory and a continuous velocity, so the learned drift is much less likely to jump at $t=12,24,36,\dots$.
